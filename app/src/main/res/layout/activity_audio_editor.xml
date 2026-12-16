@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/audio_editor_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/angkor_bg"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/angkor_bg_secondary"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="8dp">
+
+        <Button
+            android:id="@+id/btn_audio_back"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:backgroundTint="@color/angkor_glass_card"
+            android:text="←"
+            android:textColor="@color/angkor_white" />
+
+        <TextView
+            android:id="@+id/tv_audio_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:text="Audio Studio"
+            android:textColor="@color/angkor_white"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:padding="14dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- BGM Card -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_glass_card_glow"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    android:id="@+id/tv_bgm_selected"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="No BGM Selected"
+                    android:textColor="@color/angkor_white"
+                    android:textSize="15sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btn_pick_bgm"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_blue_button"
+                        android:text="Add Background Music"
+                        android:textColor="@color/angkor_white" />
+
+                    <Button
+                        android:id="@+id/btn_clear_bgm"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:backgroundTint="@color/angkor_bg_secondary"
+                        android:text="Clear"
+                        android:textColor="@color/angkor_red" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="Video Volume / BGM Volume / Voiceover Volume"
+                    android:textColor="@color/angkor_text_secondary" />
+
+                <SeekBar
+                    android:id="@+id/sb_video_vol"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:max="100"
+                    android:progress="100" />
+
+                <SeekBar
+                    android:id="@+id/sb_bgm_vol"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:max="100"
+                    android:progress="70" />
+
+                <SeekBar
+                    android:id="@+id/sb_voice_vol"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:max="100"
+                    android:progress="100" />
+            </LinearLayout>
+
+            <!-- Voice Recorder Card -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_glass_card"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    android:id="@+id/tv_voice_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Voice Recording: Ready"
+                    android:textColor="@color/angkor_white" />
+
+                <Button
+                    android:id="@+id/btn_toggle_record"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_neon_button"
+                    android:text="Start Voice Recording"
+                    android:textColor="@color/angkor_white" />
+            </LinearLayout>
+
+            <!-- Audio FX & Extract -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_glass_card"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/sw_audio_fade_in"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:text="Audio Fade In"
+                    android:textColor="@color/angkor_white" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/sw_audio_fade_out"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:text="Audio Fade Out"
+                    android:textColor="@color/angkor_white" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/sw_audio_nr"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:text="AI Noise Reduction"
+                    android:textColor="@color/angkor_white" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/sw_extract_audio"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:text="Extract Audio Only (.M4A on Export)"
+                    android:textColor="@color/angkor_white" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

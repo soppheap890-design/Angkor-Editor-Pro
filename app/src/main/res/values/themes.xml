@@ -1,8 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.AngkorEditor" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@color/angkor_black</item>
+    <style name="Theme.AngkorEditor" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/angkor_red</item>
+        <item name="colorOnPrimary">@color/angkor_white</item>
+        <item name="colorSecondary">@color/angkor_blue</item>
+        <item name="colorOnSecondary">@color/angkor_white</item>
+        <item name="android:windowBackground">@color/angkor_bg</item>
+        <item name="colorSurface">@color/angkor_glass_card</item>
+        <item name="colorOnSurface">@color/angkor_white</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:fontFamily">@font/kantumruy_pro</item>
+    </style>
+
+    <style name="Theme.AngkorEditor.Splash" parent="Theme.AngkorEditor">
+        <item name="android:windowBackground">@color/angkor_bg</item>
     </style>
 </resources>

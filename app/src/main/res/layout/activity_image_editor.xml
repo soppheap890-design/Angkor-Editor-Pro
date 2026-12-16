@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/image_editor_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/angkor_bg"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/angkor_bg_secondary"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="8dp">
+
+        <Button
+            android:id="@+id/btn_img_back"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:backgroundTint="@color/angkor_glass_card"
+            android:text="←"
+            android:textColor="@color/angkor_white" />
+
+        <TextView
+            android:id="@+id/tv_img_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:text="Image Overlay"
+            android:textColor="@color/angkor_white"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btn_img_import"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_blue_button"
+            android:text="+ Photo"
+            android:textColor="@color/angkor_white" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="200dp"
+        android:layout_margin="12dp"
+        android:background="@drawable/bg_glass_card_glow"
+        android:padding="12dp">
+
+        <ImageView
+            android:id="@+id/iv_img_preview"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/cd_hero_banner"
+            android:scaleType="fitCenter" />
+    </FrameLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:paddingHorizontal="12dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_glass_card"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <Spinner
+                    android:id="@+id/sp_img_layers"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1" />
+
+                <Button
+                    android:id="@+id/btn_img_delete"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="8dp"
+                    android:backgroundTint="@color/angkor_bg_secondary"
+                    android:text="Delete"
+                    android:textColor="@color/angkor_red" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Opacity / Scale / Rotation"
+                android:textColor="@color/angkor_white" />
+
+            <SeekBar
+                android:id="@+id/sb_img_opacity"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:max="100"
+                android:progress="100" />
+
+            <SeekBar
+                android:id="@+id/sb_img_scale"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:max="250"
+                android:progress="100" />
+
+            <SeekBar
+                android:id="@+id/sb_img_rotation"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:max="360"
+                android:progress="180" />
+
+            <Spinner
+                android:id="@+id/sp_img_filter"
+                android:layout_width="match_parent"
+                android:layout_height="48dp" />
+
+            <Spinner
+                android:id="@+id/sp_img_anim"
+                android:layout_width="match_parent"
+                android:layout_height="48dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <EditText
+                    android:id="@+id/et_img_start_ms"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_dark_input"
+                    android:hint="Start ms"
+                    android:inputType="number"
+                    android:paddingHorizontal="12dp"
+                    android:textColor="@color/angkor_white"
+                    android:textColorHint="@color/angkor_text_secondary" />
+
+                <EditText
+                    android:id="@+id/et_img_end_ms"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_dark_input"
+                    android:hint="End ms"
+                    android:inputType="number"
+                    android:paddingHorizontal="12dp"
+                    android:textColor="@color/angkor_white"
+                    android:textColorHint="@color/angkor_text_secondary" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btn_img_save"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_neon_button"
+                android:text="Save Image Layer"
+                android:textColor="@color/angkor_white" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

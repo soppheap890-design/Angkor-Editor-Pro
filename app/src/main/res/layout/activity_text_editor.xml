@@ -1,0 +1,381 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/text_editor_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/angkor_bg"
+    android:orientation="vertical">
+
+    <!-- Top Toolbar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/angkor_bg_secondary"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="8dp">
+
+        <Button
+            android:id="@+id/btn_text_back"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:backgroundTint="@color/angkor_glass_card"
+            android:text="←"
+            android:textColor="@color/angkor_white" />
+
+        <TextView
+            android:id="@+id/tv_text_editor_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:text="Text Editor"
+            android:textColor="@color/angkor_white"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btn_text_add_layer"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_blue_button"
+            android:text="+ Layer"
+            android:textColor="@color/angkor_white" />
+
+        <Button
+            android:id="@+id/btn_text_save"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/bg_neon_button"
+            android:text="Save"
+            android:textColor="@color/angkor_white" />
+    </LinearLayout>
+
+    <!-- Live Preview Card -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="150dp"
+        android:layout_margin="12dp"
+        android:background="@drawable/bg_glass_card_glow"
+        android:padding="16dp">
+
+        <TextView
+            android:id="@+id/tv_text_live_preview"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:text="សួស្តី Angkor Editor"
+            android:textColor="@color/angkor_white"
+            android:textSize="32px" />
+    </FrameLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:paddingHorizontal="12dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="24dp">
+
+            <!-- Layer Selector -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_glass_card"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <Spinner
+                        android:id="@+id/sp_text_layers"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1" />
+
+                    <Button
+                        android:id="@+id/btn_text_delete_layer"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:layout_marginStart="8dp"
+                        android:backgroundTint="@color/angkor_bg_secondary"
+                        android:text="Delete"
+                        android:textColor="@color/angkor_red" />
+                </LinearLayout>
+
+                <EditText
+                    android:id="@+id/et_text_content"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_dark_input"
+                    android:hint="Enter Khmer or English text..."
+                    android:inputType="textMultiLine"
+                    android:minHeight="56dp"
+                    android:padding="12dp"
+                    android:textColor="@color/angkor_white"
+                    android:textColorHint="@color/angkor_text_secondary" />
+            </LinearLayout>
+
+            <!-- Font & Weight & Size -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_glass_card"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <Spinner
+                        android:id="@+id/sp_text_font"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1" />
+
+                    <Button
+                        android:id="@+id/btn_open_font_library"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:layout_marginStart="8dp"
+                        android:backgroundTint="@color/angkor_blue"
+                        android:text="Fonts (.TTF)"
+                        android:textColor="@color/angkor_white" />
+                </LinearLayout>
+
+                <Spinner
+                    android:id="@+id/sp_text_weight"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="6dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tv_font_size_label"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Font Size: 32px"
+                        android:textColor="@color/angkor_white" />
+
+                    <Button
+                        android:id="@+id/btn_font_dec"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:backgroundTint="@color/angkor_bg_secondary"
+                        android:text="-"
+                        android:textColor="@color/angkor_white" />
+
+                    <Button
+                        android:id="@+id/btn_font_inc"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_marginStart="6dp"
+                        android:backgroundTint="@color/angkor_bg_secondary"
+                        android:text="+"
+                        android:textColor="@color/angkor_white" />
+                </LinearLayout>
+
+                <SeekBar
+                    android:id="@+id/sb_font_size"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:max="192"
+                    android:progress="24" />
+            </LinearLayout>
+
+            <!-- Color, Gradient, Style & Spacing -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_glass_card"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <LinearLayout
+                        android:id="@+id/ll_text_colors"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal" />
+                </HorizontalScrollView>
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/sw_text_gradient"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:text="Gradient Text (Primary -> Neon Red)"
+                    android:textColor="@color/angkor_white" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/sw_text_shadow"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:checked="true"
+                    android:text="Text Shadow &amp; Outline"
+                    android:textColor="@color/angkor_white" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/sw_text_background"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:text="Text Background Box"
+                    android:textColor="@color/angkor_white" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btn_align_left"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:backgroundTint="@color/angkor_bg_secondary"
+                        android:text="Left"
+                        android:textColor="@color/angkor_white" />
+
+                    <Button
+                        android:id="@+id/btn_align_center"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_marginHorizontal="6dp"
+                        android:layout_weight="1"
+                        android:backgroundTint="@color/angkor_blue"
+                        android:text="Center"
+                        android:textColor="@color/angkor_white" />
+
+                    <Button
+                        android:id="@+id/btn_align_right"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:backgroundTint="@color/angkor_bg_secondary"
+                        android:text="Right"
+                        android:textColor="@color/angkor_white" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Opacity / Rotation / Letter Spacing"
+                    android:textColor="@color/angkor_text_secondary" />
+
+                <SeekBar
+                    android:id="@+id/sb_text_opacity"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:max="100"
+                    android:progress="100" />
+
+                <SeekBar
+                    android:id="@+id/sb_text_rotation"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:max="360"
+                    android:progress="180" />
+
+                <SeekBar
+                    android:id="@+id/sb_text_letter_spacing"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:max="50"
+                    android:progress="0" />
+            </LinearLayout>
+
+            <!-- Animations & Timeline Timing -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_glass_card"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <Spinner
+                    android:id="@+id/sp_text_anim_in"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp" />
+
+                <Spinner
+                    android:id="@+id/sp_text_anim_out"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp" />
+
+                <Spinner
+                    android:id="@+id/sp_text_anim_loop"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp" />
+
+                <Button
+                    android:id="@+id/btn_preview_text_anim"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="6dp"
+                    android:backgroundTint="@color/angkor_blue"
+                    android:text="Preview Animation"
+                    android:textColor="@color/angkor_white" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <EditText
+                        android:id="@+id/et_text_start_ms"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_dark_input"
+                        android:hint="Start ms"
+                        android:inputType="number"
+                        android:paddingHorizontal="12dp"
+                        android:textColor="@color/angkor_white"
+                        android:textColorHint="@color/angkor_text_secondary" />
+
+                    <EditText
+                        android:id="@+id/et_text_end_ms"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_dark_input"
+                        android:hint="End ms"
+                        android:inputType="number"
+                        android:paddingHorizontal="12dp"
+                        android:textColor="@color/angkor_white"
+                        android:textColorHint="@color/angkor_text_secondary" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

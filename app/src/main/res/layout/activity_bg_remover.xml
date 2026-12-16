@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/bg_remover_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/angkor_bg"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/angkor_bg_secondary"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="8dp">
+
+        <Button
+            android:id="@+id/btn_bg_back"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:backgroundTint="@color/angkor_glass_card"
+            android:text="←"
+            android:textColor="@color/angkor_white" />
+
+        <TextView
+            android:id="@+id/tv_bg_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:text="AI Background Remover"
+            android:textColor="@color/angkor_white"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:padding="14dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_glass_card"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <Button
+                    android:id="@+id/btn_bg_pick_image"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_blue_button"
+                    android:text="Select Image"
+                    android:textColor="@color/angkor_white" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/sw_bg_greenscreen"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:text="Green Screen Mode (Chroma Key)"
+                    android:textColor="@color/angkor_white" />
+
+                <RadioGroup
+                    android:id="@+id/rg_bg_mode"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <RadioButton
+                        android:id="@+id/rb_bg_transparent"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:checked="true"
+                        android:text="PNG Alpha"
+                        android:textColor="@color/angkor_white" />
+
+                    <RadioButton
+                        android:id="@+id/rb_bg_blur"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:text="Blur BG"
+                        android:textColor="@color/angkor_white" />
+
+                    <RadioButton
+                        android:id="@+id/rb_bg_studio"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:text="Studio Dark"
+                        android:textColor="@color/angkor_white" />
+                </RadioGroup>
+
+                <Button
+                    android:id="@+id/btn_bg_process"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_neon_button"
+                    android:text="Process Background"
+                    android:textColor="@color/angkor_white" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_glass_card_glow"
+                android:orientation="horizontal"
+                android:padding="10dp">
+
+                <ImageView
+                    android:id="@+id/iv_bg_before"
+                    android:layout_width="0dp"
+                    android:layout_height="180dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:contentDescription="Original Image"
+                    android:scaleType="fitCenter" />
+
+                <ImageView
+                    android:id="@+id/iv_bg_after"
+                    android:layout_width="0dp"
+                    android:layout_height="180dp"
+                    android:layout_weight="1"
+                    android:contentDescription="Processed Image"
+                    android:scaleType="fitCenter" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btn_bg_save_gallery"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="12dp"
+                android:backgroundTint="@color/angkor_emerald"
+                android:text="Save PNG to Gallery"
+                android:textColor="@color/angkor_white" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

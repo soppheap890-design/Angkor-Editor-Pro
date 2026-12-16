@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="angkor_black">#FF08090D</color>
+    <color name="angkor_bg">#FF08090D</color>
+    <color name="angkor_bg_secondary">#FF10131B</color>
+    <color name="angkor_glass_card">#FF191D28</color>
+    <color name="angkor_glass_stroke">#2EFFFFFF</color>
+    <color name="angkor_red">#FFFF304F</color>
+    <color name="angkor_red_glow">#55FF304F</color>
+    <color name="angkor_blue">#FF287BFF</color>
+    <color name="angkor_blue_glow">#55287BFF</color>
+    <color name="angkor_white">#FFFFFFFF</color>
+    <color name="angkor_text_secondary">#FF9299A8</color>
+    <color name="angkor_emerald">#FF10B981</color>
     <color name="ic_launcher_bg">#FF08090D</color>
 </resources>

@@ -3,6 +3,6 @@
     <string name="cd_app_logo">Angkor Editor Logo</string>
     <string name="cd_hero_banner">Angkor Editor Studio Banner</string>
     <string name="cd_back">Back</string>
-    <string name="cd_play_pause">Play or Pause</string>
-    <string name="cd_delete">Delete</string>
+    <string name="developer_name">PHEAP CG</string>
+    <string name="developer_telegram">https://t.me/ur_pheap</string>
 </resources>
