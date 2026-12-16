@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.AngkorEditor" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowBackground">@color/angkor_black</item>
+        <item name="colorPrimary">@color/angkor_red</item>
+        <item name="colorSecondary">@color/angkor_blue</item>
+        <item name="colorSurface">@color/angkor_surface</item>
+        <item name="android:colorBackground">@color/angkor_black</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
+    </style>
+
+    <style name="Theme.MyApplication" parent="Theme.AngkorEditor" />
+</resources>

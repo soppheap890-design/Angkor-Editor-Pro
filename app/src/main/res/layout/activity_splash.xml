@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/splash_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/angkor_black">
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="0.72"
+        android:contentDescription="@string/cd_app_logo"
+        android:scaleType="centerCrop"
+        android:src="@drawable/img_splash_bg" />
+
+    <View
+        android:layout_width="280dp"
+        android:layout_height="280dp"
+        android:layout_gravity="center"
+        android:background="@drawable/bg_ambient_orb_red" />
+
+    <LinearLayout
+        android:id="@+id/splash_center_card"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:background="@drawable/bg_glass_card"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingHorizontal="38dp"
+        android:paddingVertical="34dp">
+
+        <ImageView
+            android:id="@+id/splash_logo"
+            android:layout_width="96dp"
+            android:layout_height="96dp"
+            android:contentDescription="@string/cd_app_logo"
+            android:src="@drawable/ic_angkor_brand" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:fontFamily="@font/outfit"
+            android:letterSpacing="0.08"
+            android:text="@string/app_name"
+            android:textColor="@color/angkor_white"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tv_splash_subtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:fontFamily="@font/jetbrains_mono"
+            android:letterSpacing="0.16"
+            android:text="@string/studio_subtitle"
+            android:textColor="@color/angkor_blue"
+            android:textSize="11sp" />
+
+        <ProgressBar
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="160dp"
+            android:layout_height="4dp"
+            android:layout_marginTop="24dp"
+            android:indeterminate="true"
+            android:indeterminateTint="@color/angkor_red" />
+
+        <TextView
+            android:id="@+id/tv_splash_loading"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="@string/splash_loading"
+            android:textColor="@color/angkor_text_muted"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+</FrameLayout>

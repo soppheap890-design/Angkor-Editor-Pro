@@ -1,0 +1,6 @@
+{
+  "name": "Angkor Editor",
+  "description": "Premium iOS-inspired mobile video editing studio for Android with timeline editing, audio mixing, text overlays, filters, and HD MP4 export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
