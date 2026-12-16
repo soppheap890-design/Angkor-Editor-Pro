@@ -38,6 +38,8 @@
         <activity android:name="com.angkor.editor.ui.ExportActivity" android:exported="false" />
         <activity android:name="com.angkor.editor.ui.GoogleAccountActivity" android:exported="false" />
         <activity android:name="com.angkor.editor.ui.AboutMeActivity" android:exported="false" />
+        <activity android:name="com.angkor.editor.ui.MediaPanelActivity" android:exported="false" />
+        <activity android:name="com.angkor.editor.ui.StickerPanelActivity" android:exported="false" />
 
     </application>
 

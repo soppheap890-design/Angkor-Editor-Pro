@@ -70,6 +70,7 @@ public class Media3ExportManager {
             final EditorProject project,
             final int targetHeight,
             final String videoMimeType,
+            final int targetBitrateBps,
             final ExportCallback callback
     ) {
         if (project.clips.isEmpty()) {
@@ -137,6 +138,17 @@ public class Media3ExportManager {
         Transformer.Builder builder = new Transformer.Builder(context);
         if (!audioOnly && videoMimeType != null) {
             builder.setVideoMimeType(videoMimeType);
+            if (targetBitrateBps > 0) {
+                androidx.media3.transformer.VideoEncoderSettings videoSettings =
+                        new androidx.media3.transformer.VideoEncoderSettings.Builder()
+                                .setBitrate(targetBitrateBps)
+                                .build();
+                androidx.media3.transformer.DefaultEncoderFactory encoderFactory =
+                        new androidx.media3.transformer.DefaultEncoderFactory.Builder(context)
+                                .setRequestedVideoEncoderSettings(videoSettings)
+                                .build();
+                builder.setEncoderFactory(encoderFactory);
+            }
         }
 
         final ProgressHolder holder = new ProgressHolder();

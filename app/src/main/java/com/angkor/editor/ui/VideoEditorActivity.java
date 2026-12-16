@@ -7,6 +7,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
 import android.widget.Button;
+import android.widget.LinearLayout;
 import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -17,6 +18,7 @@ import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.OptIn;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.TooltipCompat;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.PlaybackParameters;
 import androidx.media3.common.util.UnstableApi;
@@ -41,6 +43,11 @@ public class VideoEditorActivity extends AppCompatActivity {
     private static final String[] TRANSITIONS = new String[]{"NONE", "CROSSFADE", "SLIDE", "ZOOM"};
     private static final String[] CROPS = new String[]{"ORIGINAL", "1:1", "9:16", "16:9", "4:3"};
 
+    private static final int MODE_NONE = 0;
+    private static final int MODE_TRIM = 1;
+    private static final int MODE_SPEED = 2;
+    private static final int MODE_VOLUME = 3;
+
     private TranslationManager tm;
     private ProjectRepository repo;
     private ExoPlayer player;
@@ -48,24 +55,38 @@ public class VideoEditorActivity extends AppCompatActivity {
     private OverlayPreviewLayout overlayLayout;
     private TimelineView timelineView;
 
+    private LinearLayout topBar;
+    private LinearLayout workspaceDock;
+    private LinearLayout contextBar;
     private TextView tvTitle;
-    private TextView tvTimecode;
-    private TextView tvTrimInfo;
-    private TextView tvSpeedInfo;
-    private TextView tvBrightnessInfo;
+    private TextView tvCurrentTime;
+    private TextView tvTotalTime;
+    private TextView tvContextLabel;
+    private SeekBar sbContextValue;
     private Button btnPlayPause;
-    private Button btnCycleFilter;
-    private Button btnCycleTransition;
-    private Button btnCycleCrop;
-    private SeekBar sbTrimEnd;
-    private SeekBar sbSpeed;
-    private SeekBar sbBrightness;
-    private SeekBar sbContrast;
-    private SeekBar sbSaturation;
+    private Button btnFullscreen;
+
+    private Button btnAddVideo;
+    private Button btnAddAudio;
+    private Button btnAddText;
+    private Button btnAddSticker;
+    private Button btnOpenMedia;
+
+    private Button btnToolTrim;
+    private Button btnToolSplit;
+    private Button btnToolDelete;
+    private Button btnToolCrop;
+    private Button btnToolRotate;
+    private Button btnToolSpeed;
+    private Button btnToolVolume;
+    private Button btnToolFilter;
+    private Button btnToolTransition;
 
     private int selectedClipIndex = 0;
-    private final Handler handler = new Handler(Looper.getMainLooper());
+    private int activeContextMode = MODE_NONE;
+    private boolean fullscreen = false;
     private boolean updatingUi = false;
+    private final Handler handler = new Handler(Looper.getMainLooper());
 
     private final Runnable ticker = new Runnable() {
         @Override
@@ -73,7 +94,8 @@ public class VideoEditorActivity extends AppCompatActivity {
             if (player != null) {
                 long pos = Math.max(0L, player.getCurrentPosition());
                 long dur = Math.max(1L, repo.getActiveProject().getTotalDurationMs());
-                tvTimecode.setText(MediaInfoHelper.formatTime(pos) + " / " + MediaInfoHelper.formatTime(dur));
+                tvCurrentTime.setText(MediaInfoHelper.formatTime(pos));
+                tvTotalTime.setText("/ " + MediaInfoHelper.formatTime(dur));
                 timelineView.setPlayheadMs(pos);
                 overlayLayout.renderProject(repo.getActiveProject(), pos, player.isPlaying());
             }
@@ -81,7 +103,7 @@ public class VideoEditorActivity extends AppCompatActivity {
         }
     };
 
-    private final ActivityResultLauncher<PickVisualMediaRequest> multiVideoPicker =
+    private final ActivityResultLauncher<PickVisualMediaRequest> videoPicker =
             registerForActivityResult(new ActivityResultContracts.PickMultipleVisualMedia(10), new ActivityResultCallback<List<Uri>>() {
                 @Override
                 public void onActivityResult(List<Uri> uris) {
@@ -115,12 +137,14 @@ public class VideoEditorActivity extends AppCompatActivity {
 
         bindViews();
         initPlayer();
+        applyLabelsAndTooltips();
         wireListeners();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
+        applyLabelsAndTooltips();
         reloadPlayerPlaylist();
         refreshInspector();
         handler.post(ticker);
@@ -146,23 +170,35 @@ public class VideoEditorActivity extends AppCompatActivity {
     }
 
     private void bindViews() {
+        topBar = findViewById(R.id.editor_top_bar);
+        workspaceDock = findViewById(R.id.editor_workspace_dock);
+        contextBar = findViewById(R.id.editor_context_bar);
         playerView = findViewById(R.id.editor_player_view);
         overlayLayout = findViewById(R.id.editor_overlay_layout);
         timelineView = findViewById(R.id.editor_timeline_view);
         tvTitle = findViewById(R.id.tv_editor_title);
-        tvTimecode = findViewById(R.id.tv_editor_timecode);
-        tvTrimInfo = findViewById(R.id.tv_trim_info);
-        tvSpeedInfo = findViewById(R.id.tv_speed_info);
-        tvBrightnessInfo = findViewById(R.id.tv_brightness_info);
+        tvCurrentTime = findViewById(R.id.tv_editor_current_time);
+        tvTotalTime = findViewById(R.id.tv_editor_total_time);
+        tvContextLabel = findViewById(R.id.tv_context_label);
+        sbContextValue = findViewById(R.id.sb_context_value);
         btnPlayPause = findViewById(R.id.btn_editor_play_pause);
-        btnCycleFilter = findViewById(R.id.btn_cycle_filter);
-        btnCycleTransition = findViewById(R.id.btn_cycle_transition);
-        btnCycleCrop = findViewById(R.id.btn_cycle_crop);
-        sbTrimEnd = findViewById(R.id.sb_trim_end);
-        sbSpeed = findViewById(R.id.sb_clip_speed);
-        sbBrightness = findViewById(R.id.sb_brightness);
-        sbContrast = findViewById(R.id.sb_contrast);
-        sbSaturation = findViewById(R.id.sb_saturation);
+        btnFullscreen = findViewById(R.id.btn_editor_fullscreen);
+
+        btnAddVideo = findViewById(R.id.btn_add_video);
+        btnAddAudio = findViewById(R.id.btn_add_audio);
+        btnAddText = findViewById(R.id.btn_add_text);
+        btnAddSticker = findViewById(R.id.btn_add_sticker);
+        btnOpenMedia = findViewById(R.id.btn_open_media_panel);
+
+        btnToolTrim = findViewById(R.id.btn_tool_trim);
+        btnToolSplit = findViewById(R.id.btn_tool_split);
+        btnToolDelete = findViewById(R.id.btn_tool_delete);
+        btnToolCrop = findViewById(R.id.btn_tool_crop);
+        btnToolRotate = findViewById(R.id.btn_tool_rotate);
+        btnToolSpeed = findViewById(R.id.btn_tool_speed);
+        btnToolVolume = findViewById(R.id.btn_tool_volume);
+        btnToolFilter = findViewById(R.id.btn_tool_filter);
+        btnToolTransition = findViewById(R.id.btn_tool_transition);
     }
 
     @OptIn(markerClass = UnstableApi.class)
@@ -172,11 +208,41 @@ public class VideoEditorActivity extends AppCompatActivity {
         playerView.setUseController(false);
     }
 
+    private void applyLabelsAndTooltips() {
+        ((Button) findViewById(R.id.btn_editor_export)).setText(tm.get("export_video"));
+        btnAddVideo.setText(tm.get("add_video"));
+        btnAddAudio.setText(tm.get("add_audio"));
+        btnAddText.setText(tm.get("add_text"));
+        btnAddSticker.setText(tm.get("add_sticker"));
+        btnOpenMedia.setText(tm.get("media_panel"));
+
+        btnToolTrim.setText(tm.get("trim"));
+        btnToolSplit.setText(tm.get("split"));
+        btnToolDelete.setText(tm.get("delete"));
+        btnToolRotate.setText(tm.get("rotate"));
+        btnToolSpeed.setText(tm.get("speed"));
+        btnToolVolume.setText(tm.get("volume"));
+
+        TooltipCompat.setTooltipText(findViewById(R.id.btn_editor_undo), tm.get("undo"));
+        TooltipCompat.setTooltipText(findViewById(R.id.btn_editor_redo), tm.get("redo"));
+        TooltipCompat.setTooltipText(btnFullscreen, tm.get("fullscreen"));
+        TooltipCompat.setTooltipText(btnToolTrim, tm.get("trim"));
+        TooltipCompat.setTooltipText(btnToolSplit, tm.get("split"));
+        TooltipCompat.setTooltipText(btnToolDelete, tm.get("delete"));
+        TooltipCompat.setTooltipText(btnToolCrop, tm.get("crop"));
+        TooltipCompat.setTooltipText(btnToolRotate, tm.get("rotate"));
+        TooltipCompat.setTooltipText(btnToolSpeed, tm.get("speed"));
+        TooltipCompat.setTooltipText(btnToolVolume, tm.get("volume"));
+        TooltipCompat.setTooltipText(btnToolFilter, tm.get("filter"));
+        TooltipCompat.setTooltipText(btnToolTransition, tm.get("transitions"));
+    }
+
     private void wireListeners() {
         findViewById(R.id.btn_editor_back).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 finish();
+                overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
             }
         });
 
@@ -205,7 +271,7 @@ public class VideoEditorActivity extends AppCompatActivity {
         findViewById(R.id.btn_editor_export).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                startActivity(new Intent(VideoEditorActivity.this, ExportActivity.class));
+                openSubScreen(ExportActivity.class);
             }
         });
 
@@ -223,16 +289,56 @@ public class VideoEditorActivity extends AppCompatActivity {
             }
         });
 
-        findViewById(R.id.btn_import_clip).setOnClickListener(new View.OnClickListener() {
+        btnFullscreen.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                multiVideoPicker.launch(new PickVisualMediaRequest.Builder()
+                fullscreen = !fullscreen;
+                topBar.setVisibility(fullscreen ? View.GONE : View.VISIBLE);
+                workspaceDock.setVisibility(fullscreen ? View.GONE : View.VISIBLE);
+            }
+        });
+
+        btnAddVideo.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                videoPicker.launch(new PickVisualMediaRequest.Builder()
                         .setMediaType(ActivityResultContracts.PickVisualMedia.VideoOnly.INSTANCE)
                         .build());
             }
         });
+        btnAddAudio.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openSubScreen(AudioEditorActivity.class);
+            }
+        });
+        btnAddText.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openSubScreen(TextEditorActivity.class);
+            }
+        });
+        btnAddSticker.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openSubScreen(StickerPanelActivity.class);
+            }
+        });
+        btnOpenMedia.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openSubScreen(MediaPanelActivity.class);
+            }
+        });
 
-        findViewById(R.id.btn_split_clip).setOnClickListener(new View.OnClickListener() {
+        btnToolTrim.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                toggleContextMode(MODE_TRIM);
+            }
+        });
+
+        btnToolSplit.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 VideoClipItem clip = getSelectedClip();
@@ -252,57 +358,7 @@ public class VideoEditorActivity extends AppCompatActivity {
             }
         });
 
-        findViewById(R.id.btn_rotate_clip).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                VideoClipItem clip = getSelectedClip();
-                if (clip == null) return;
-                repo.pushUndoSnapshot();
-                clip.rotationDegrees = (clip.rotationDegrees + 90) % 360;
-                repo.autoSaveActive();
-                refreshInspector();
-            }
-        });
-
-        findViewById(R.id.btn_flip_clip).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                VideoClipItem clip = getSelectedClip();
-                if (clip == null) return;
-                repo.pushUndoSnapshot();
-                clip.flipHorizontal = !clip.flipHorizontal;
-                playerView.setScaleX(clip.flipHorizontal ? -1f : 1f);
-                repo.autoSaveActive();
-                refreshInspector();
-            }
-        });
-
-        findViewById(R.id.btn_mute_clip).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                VideoClipItem clip = getSelectedClip();
-                if (clip == null) return;
-                repo.pushUndoSnapshot();
-                clip.muted = !clip.muted;
-                player.setVolume(clip.muted ? 0f : repo.getActiveProject().videoVolume);
-                repo.autoSaveActive();
-                Toast.makeText(VideoEditorActivity.this, clip.muted ? tm.get("mute") : tm.get("volume"), Toast.LENGTH_SHORT).show();
-            }
-        });
-
-        findViewById(R.id.btn_reverse_clip).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                VideoClipItem clip = getSelectedClip();
-                if (clip == null) return;
-                repo.pushUndoSnapshot();
-                clip.reverseFlag = !clip.reverseFlag;
-                repo.autoSaveActive();
-                Toast.makeText(VideoEditorActivity.this, tm.get("reverse") + ": " + clip.reverseFlag, Toast.LENGTH_SHORT).show();
-            }
-        });
-
-        findViewById(R.id.btn_delete_clip).setOnClickListener(new View.OnClickListener() {
+        btnToolDelete.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 EditorProject p = repo.getActiveProject();
@@ -317,26 +373,45 @@ public class VideoEditorActivity extends AppCompatActivity {
             }
         });
 
-        findViewById(R.id.btn_open_text_editor).setOnClickListener(new View.OnClickListener() {
+        btnToolCrop.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                startActivity(new Intent(VideoEditorActivity.this, TextEditorActivity.class));
-            }
-        });
-        findViewById(R.id.btn_open_audio_editor).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                startActivity(new Intent(VideoEditorActivity.this, AudioEditorActivity.class));
-            }
-        });
-        findViewById(R.id.btn_open_image_editor).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                startActivity(new Intent(VideoEditorActivity.this, ImageEditorActivity.class));
+                VideoClipItem clip = getSelectedClip();
+                if (clip == null) return;
+                repo.pushUndoSnapshot();
+                clip.cropRatio = nextOption(CROPS, clip.cropRatio);
+                repo.autoSaveActive();
+                refreshInspector();
             }
         });
 
-        btnCycleFilter.setOnClickListener(new View.OnClickListener() {
+        btnToolRotate.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                VideoClipItem clip = getSelectedClip();
+                if (clip == null) return;
+                repo.pushUndoSnapshot();
+                clip.rotationDegrees = (clip.rotationDegrees + 90) % 360;
+                repo.autoSaveActive();
+                refreshInspector();
+            }
+        });
+
+        btnToolSpeed.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                toggleContextMode(MODE_SPEED);
+            }
+        });
+
+        btnToolVolume.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                toggleContextMode(MODE_VOLUME);
+            }
+        });
+
+        btnToolFilter.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 EditorProject p = repo.getActiveProject();
@@ -347,7 +422,7 @@ public class VideoEditorActivity extends AppCompatActivity {
             }
         });
 
-        btnCycleTransition.setOnClickListener(new View.OnClickListener() {
+        btnToolTransition.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 EditorProject p = repo.getActiveProject();
@@ -358,14 +433,42 @@ public class VideoEditorActivity extends AppCompatActivity {
             }
         });
 
-        btnCycleCrop.setOnClickListener(new View.OnClickListener() {
+        sbContextValue.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
-            public void onClick(View v) {
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                if (!fromUser || updatingUi) return;
                 VideoClipItem clip = getSelectedClip();
-                if (clip == null) return;
+                if (activeContextMode == MODE_TRIM && clip != null) {
+                    clip.trimEndMs = Math.max(clip.trimStartMs + 500L, progress);
+                    tvContextLabel.setText(tm.get("trim") + ": " + MediaInfoHelper.formatTime(clip.trimEndMs));
+                    timelineView.setProject(repo.getActiveProject(), selectedClipIndex, player != null ? player.getCurrentPosition() : 0L);
+                } else if (activeContextMode == MODE_SPEED && clip != null) {
+                    float spd = Math.max(0.25f, (progress + 25) / 100f);
+                    clip.speed = spd;
+                    tvContextLabel.setText(tm.get("speed") + ": " + String.format(java.util.Locale.US, "%.2fx", spd));
+                    if (player != null) {
+                        player.setPlaybackParameters(new PlaybackParameters(spd));
+                    }
+                } else if (activeContextMode == MODE_VOLUME && clip != null) {
+                    float vol = progress / 100f;
+                    clip.volume = vol;
+                    clip.muted = vol < 0.02f;
+                    tvContextLabel.setText(tm.get("volume") + ": " + progress + "%");
+                    if (player != null) {
+                        player.setVolume(vol);
+                    }
+                }
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {
                 repo.pushUndoSnapshot();
-                clip.cropRatio = nextOption(CROPS, clip.cropRatio);
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {
                 repo.autoSaveActive();
+                if (activeContextMode == MODE_TRIM) reloadPlayerPlaylist();
                 refreshInspector();
             }
         });
@@ -384,6 +487,12 @@ public class VideoEditorActivity extends AppCompatActivity {
                 selectedClipIndex = clipIndex;
                 refreshInspector();
             }
+
+            @Override
+            public void onClipTrimAdjusted(int clipIndex, long trimStartMs, long trimEndMs) {
+                repo.autoSaveActive();
+                refreshInspector();
+            }
         });
 
         overlayLayout.setOverlayListener(new OverlayPreviewLayout.OverlayListener() {
@@ -397,82 +506,40 @@ public class VideoEditorActivity extends AppCompatActivity {
                 repo.autoSaveActive();
             }
         });
+    }
 
-        sbTrimEnd.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override
-            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                if (!fromUser || updatingUi) return;
-                VideoClipItem clip = getSelectedClip();
-                if (clip == null) return;
-                clip.trimEndMs = Math.max(clip.trimStartMs + 500L, progress);
-                tvTrimInfo.setText(tm.get("trim") + ": " + MediaInfoHelper.formatTime(clip.trimEndMs));
-                timelineView.setProject(repo.getActiveProject(), selectedClipIndex, player != null ? player.getCurrentPosition() : 0L);
-            }
+    private void toggleContextMode(int mode) {
+        if (activeContextMode == mode) {
+            activeContextMode = MODE_NONE;
+            contextBar.setVisibility(View.GONE);
+        } else {
+            activeContextMode = mode;
+            contextBar.setVisibility(View.VISIBLE);
+            refreshContextSlider();
+        }
+    }
 
-            @Override
-            public void onStartTrackingTouch(SeekBar seekBar) {
-                repo.pushUndoSnapshot();
-            }
-
-            @Override
-            public void onStopTrackingTouch(SeekBar seekBar) {
-                repo.autoSaveActive();
-                reloadPlayerPlaylist();
-            }
-        });
-
-        sbSpeed.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override
-            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                if (!fromUser || updatingUi) return;
-                VideoClipItem clip = getSelectedClip();
-                if (clip == null) return;
-                float spd = Math.max(0.25f, (progress + 25) / 100f);
-                clip.speed = spd;
-                tvSpeedInfo.setText(tm.get("speed") + ": " + String.format(java.util.Locale.US, "%.2fx", spd));
-                if (player != null) {
-                    player.setPlaybackParameters(new PlaybackParameters(spd));
-                }
-            }
-
-            @Override
-            public void onStartTrackingTouch(SeekBar seekBar) {
-                repo.pushUndoSnapshot();
-            }
-
-            @Override
-            public void onStopTrackingTouch(SeekBar seekBar) {
-                repo.autoSaveActive();
-                refreshInspector();
-            }
-        });
-
-        SeekBar.OnSeekBarChangeListener colorListener = new SeekBar.OnSeekBarChangeListener() {
-            @Override
-            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                if (!fromUser || updatingUi) return;
-                EditorProject p = repo.getActiveProject();
-                p.brightness = (sbBrightness.getProgress() - 50) / 100f;
-                p.contrast = 0.5f + (sbContrast.getProgress() / 100f);
-                p.saturation = sbSaturation.getProgress() / 100f;
-                tvBrightnessInfo.setText(tm.get("brightness") + " " + String.format(java.util.Locale.US, "%.2f", p.brightness)
-                        + " | " + tm.get("contrast") + " " + String.format(java.util.Locale.US, "%.2f", p.contrast)
-                        + " | " + tm.get("saturation") + " " + String.format(java.util.Locale.US, "%.2f", p.saturation));
-            }
-
-            @Override
-            public void onStartTrackingTouch(SeekBar seekBar) {
-                repo.pushUndoSnapshot();
-            }
-
-            @Override
-            public void onStopTrackingTouch(SeekBar seekBar) {
-                repo.autoSaveActive();
-            }
-        };
-        sbBrightness.setOnSeekBarChangeListener(colorListener);
-        sbContrast.setOnSeekBarChangeListener(colorListener);
-        sbSaturation.setOnSeekBarChangeListener(colorListener);
+    private void refreshContextSlider() {
+        VideoClipItem clip = getSelectedClip();
+        if (clip == null) {
+            contextBar.setVisibility(View.GONE);
+            return;
+        }
+        updatingUi = true;
+        if (activeContextMode == MODE_TRIM) {
+            sbContextValue.setMax((int) Math.max(1000L, clip.durationMs));
+            sbContextValue.setProgress((int) Math.min(clip.durationMs, clip.trimEndMs));
+            tvContextLabel.setText(tm.get("trim") + ": " + MediaInfoHelper.formatTime(clip.trimEndMs));
+        } else if (activeContextMode == MODE_SPEED) {
+            sbContextValue.setMax(275);
+            sbContextValue.setProgress(Math.max(0, Math.min(275, (int) (clip.speed * 100f) - 25)));
+            tvContextLabel.setText(tm.get("speed") + ": " + String.format(java.util.Locale.US, "%.2fx", clip.speed));
+        } else if (activeContextMode == MODE_VOLUME) {
+            sbContextValue.setMax(100);
+            sbContextValue.setProgress(clip.muted ? 0 : Math.round(clip.volume * 100f));
+            tvContextLabel.setText(tm.get("volume") + ": " + sbContextValue.getProgress() + "%");
+        }
+        updatingUi = false;
     }
 
     private void reloadPlayerPlaylist() {
@@ -496,32 +563,25 @@ public class VideoEditorActivity extends AppCompatActivity {
     }
 
     private void refreshInspector() {
-        updatingUi = true;
         EditorProject p = repo.getActiveProject();
         tvTitle.setText(p.title);
-        btnCycleFilter.setText("Filter: " + p.filterPreset);
-        btnCycleTransition.setText(tm.get("transitions") + ": " + p.transitionPreset);
+        btnToolFilter.setText(tm.get("filter") + ": " + p.filterPreset);
+        btnToolTransition.setText(tm.get("transitions") + ": " + p.transitionPreset);
 
         VideoClipItem clip = getSelectedClip();
         if (clip != null) {
-            sbTrimEnd.setMax((int) Math.max(1000L, clip.durationMs));
-            sbTrimEnd.setProgress((int) Math.min(clip.durationMs, clip.trimEndMs));
-            tvTrimInfo.setText(tm.get("trim") + ": " + MediaInfoHelper.formatTime(clip.trimEndMs));
-            sbSpeed.setProgress(Math.max(0, Math.min(300, (int) (clip.speed * 100f) - 25)));
-            tvSpeedInfo.setText(tm.get("speed") + ": " + String.format(java.util.Locale.US, "%.2fx", clip.speed));
-            btnCycleCrop.setText(tm.get("crop") + ": " + clip.cropRatio);
+            btnToolCrop.setText(tm.get("crop") + ": " + clip.cropRatio);
             playerView.setRotation((float) clip.rotationDegrees);
             playerView.setScaleX(clip.flipHorizontal ? -1f : 1f);
         } else {
-            btnCycleCrop.setText(tm.get("crop") + ": ORIGINAL");
+            btnToolCrop.setText(tm.get("crop"));
         }
 
-        sbBrightness.setProgress(Math.max(0, Math.min(100, (int) ((p.brightness + 0.5f) * 100f))));
-        sbContrast.setProgress(Math.max(0, Math.min(130, (int) ((p.contrast - 0.5f) * 100f))));
-        sbSaturation.setProgress(Math.max(0, Math.min(200, (int) (p.saturation * 100f))));
+        if (activeContextMode != MODE_NONE) {
+            refreshContextSlider();
+        }
         timelineView.setProject(p, selectedClipIndex, player != null ? player.getCurrentPosition() : 0L);
         overlayLayout.renderProject(p, 0L, false);
-        updatingUi = false;
     }
 
     private VideoClipItem getSelectedClip() {
@@ -540,5 +600,10 @@ public class VideoEditorActivity extends AppCompatActivity {
             }
         }
         return options[0];
+    }
+
+    private void openSubScreen(Class<?> cls) {
+        startActivity(new Intent(this, cls));
+        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
     }
 }

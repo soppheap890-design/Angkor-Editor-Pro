@@ -8,6 +8,7 @@
 
     <!-- Top Editor Toolbar -->
     <LinearLayout
+        android:id="@+id/editor_top_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/angkor_bg_secondary"
@@ -18,7 +19,7 @@
 
         <Button
             android:id="@+id/btn_editor_back"
-            android:layout_width="wrap_content"
+            android:layout_width="48dp"
             android:layout_height="48dp"
             android:backgroundTint="@color/angkor_glass_card"
             android:text="←"
@@ -32,14 +33,14 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="1"
-            android:text="Video Editor"
+            android:text="Angkor Editor"
             android:textColor="@color/angkor_white"
             android:textSize="16sp"
             android:textStyle="bold" />
 
         <Button
             android:id="@+id/btn_editor_undo"
-            android:layout_width="wrap_content"
+            android:layout_width="48dp"
             android:layout_height="48dp"
             android:backgroundTint="@color/angkor_glass_card"
             android:text="↶"
@@ -47,7 +48,7 @@
 
         <Button
             android:id="@+id/btn_editor_redo"
-            android:layout_width="wrap_content"
+            android:layout_width="48dp"
             android:layout_height="48dp"
             android:layout_marginStart="4dp"
             android:backgroundTint="@color/angkor_glass_card"
@@ -60,16 +61,20 @@
             android:layout_height="48dp"
             android:layout_marginStart="6dp"
             android:background="@drawable/bg_neon_button"
+            android:paddingHorizontal="14dp"
             android:text="Export"
-            android:textColor="@color/angkor_white" />
+            android:textColor="@color/angkor_white"
+            android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Video Preview Area -->
+    <!-- Large Video Preview -->
     <FrameLayout
+        android:id="@+id/editor_preview_container"
         android:layout_width="match_parent"
-        android:layout_height="220dp"
+        android:layout_height="0dp"
         android:layout_margin="12dp"
-        android:background="@drawable/bg_glass_card">
+        android:layout_weight="1"
+        android:background="@drawable/bg_glass_card_glow">
 
         <androidx.media3.ui.PlayerView
             android:id="@+id/editor_player_view"
@@ -81,268 +86,257 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
 
-        <Button
-            android:id="@+id/btn_editor_play_pause"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:layout_gravity="bottom|start"
-            android:layout_margin="8dp"
-            android:backgroundTint="#BB08090D"
-            android:text="▶"
-            android:textColor="@color/angkor_white" />
-
-        <TextView
-            android:id="@+id/tv_editor_timecode"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="bottom|end"
-            android:layout_margin="12dp"
-            android:background="#AA08090D"
-            android:paddingHorizontal="8dp"
-            android:paddingVertical="4dp"
-            android:text="00:00 / 00:00"
-            android:textColor="@color/angkor_white"
-            android:textSize="12sp" />
-    </FrameLayout>
-
-    <!-- Multi-Layer Timeline -->
-    <com.angkor.editor.view.TimelineView
-        android:id="@+id/editor_timeline_view"
-        android:layout_width="match_parent"
-        android:layout_height="150dp"
-        android:layout_marginHorizontal="12dp" />
-
-    <!-- Tool Dock -->
-    <ScrollView
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:padding="12dp">
-
+        <!-- Bottom Preview Overlay Controls: Play/Pause | Current / Total | Fullscreen -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:layout_gravity="bottom"
+            android:background="#AA08090D"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="4dp">
 
-            <LinearLayout
-                android:layout_width="match_parent"
+            <Button
+                android:id="@+id/btn_editor_play_pause"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:backgroundTint="@color/angkor_glass_card"
+                android:text="▶"
+                android:textColor="@color/angkor_white" />
+
+            <TextView
+                android:id="@+id/tv_editor_current_time"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_glass_card"
-                android:orientation="vertical"
-                android:padding="12dp">
+                android:layout_marginStart="10dp"
+                android:text="00:00"
+                android:textColor="@color/angkor_white"
+                android:textSize="13sp"
+                android:textStyle="bold" />
 
-                <HorizontalScrollView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal">
-
-                        <Button
-                            android:id="@+id/btn_import_clip"
-                            android:layout_width="wrap_content"
-                            android:layout_height="48dp"
-                            android:backgroundTint="@color/angkor_blue"
-                            android:text="+ Video"
-                            android:textColor="@color/angkor_white" />
-
-                        <Button
-                            android:id="@+id/btn_split_clip"
-                            android:layout_width="wrap_content"
-                            android:layout_height="48dp"
-                            android:layout_marginStart="6dp"
-                            android:backgroundTint="@color/angkor_bg_secondary"
-                            android:text="Split"
-                            android:textColor="@color/angkor_white" />
-
-                        <Button
-                            android:id="@+id/btn_rotate_clip"
-                            android:layout_width="wrap_content"
-                            android:layout_height="48dp"
-                            android:layout_marginStart="6dp"
-                            android:backgroundTint="@color/angkor_bg_secondary"
-                            android:text="Rotate"
-                            android:textColor="@color/angkor_white" />
-
-                        <Button
-                            android:id="@+id/btn_flip_clip"
-                            android:layout_width="wrap_content"
-                            android:layout_height="48dp"
-                            android:layout_marginStart="6dp"
-                            android:backgroundTint="@color/angkor_bg_secondary"
-                            android:text="Flip"
-                            android:textColor="@color/angkor_white" />
-
-                        <Button
-                            android:id="@+id/btn_mute_clip"
-                            android:layout_width="wrap_content"
-                            android:layout_height="48dp"
-                            android:layout_marginStart="6dp"
-                            android:backgroundTint="@color/angkor_bg_secondary"
-                            android:text="Mute"
-                            android:textColor="@color/angkor_white" />
-
-                        <Button
-                            android:id="@+id/btn_reverse_clip"
-                            android:layout_width="wrap_content"
-                            android:layout_height="48dp"
-                            android:layout_marginStart="6dp"
-                            android:backgroundTint="@color/angkor_bg_secondary"
-                            android:text="Reverse"
-                            android:textColor="@color/angkor_white" />
-
-                        <Button
-                            android:id="@+id/btn_delete_clip"
-                            android:layout_width="wrap_content"
-                            android:layout_height="48dp"
-                            android:layout_marginStart="6dp"
-                            android:backgroundTint="@color/angkor_bg_secondary"
-                            android:text="Delete"
-                            android:textColor="@color/angkor_red" />
-                    </LinearLayout>
-                </HorizontalScrollView>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:orientation="horizontal">
-
-                    <Button
-                        android:id="@+id/btn_open_text_editor"
-                        android:layout_width="0dp"
-                        android:layout_height="48dp"
-                        android:layout_marginEnd="6dp"
-                        android:layout_weight="1"
-                        android:backgroundTint="@color/angkor_red"
-                        android:text="Text"
-                        android:textColor="@color/angkor_white" />
-
-                        <Button
-                        android:id="@+id/btn_open_audio_editor"
-                        android:layout_width="0dp"
-                        android:layout_height="48dp"
-                        android:layout_marginEnd="6dp"
-                        android:layout_weight="1"
-                        android:backgroundTint="@color/angkor_bg_secondary"
-                        android:text="Audio"
-                        android:textColor="@color/angkor_white" />
-
-                    <Button
-                        android:id="@+id/btn_open_image_editor"
-                        android:layout_width="0dp"
-                        android:layout_height="48dp"
-                        android:layout_weight="1"
-                        android:backgroundTint="@color/angkor_bg_secondary"
-                        android:text="Image"
-                        android:textColor="@color/angkor_white" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:orientation="horizontal">
-
-                    <Button
-                        android:id="@+id/btn_cycle_filter"
-                        android:layout_width="0dp"
-                        android:layout_height="48dp"
-                        android:layout_marginEnd="6dp"
-                        android:layout_weight="1"
-                        android:backgroundTint="@color/angkor_bg_secondary"
-                        android:text="Filter: NORMAL"
-                        android:textColor="@color/angkor_white"
-                        android:textSize="12sp" />
-
-                    <Button
-                        android:id="@+id/btn_cycle_transition"
-                        android:layout_width="0dp"
-                        android:layout_height="48dp"
-                        android:layout_marginEnd="6dp"
-                        android:layout_weight="1"
-                        android:backgroundTint="@color/angkor_bg_secondary"
-                        android:text="Trans: CROSSFADE"
-                        android:textColor="@color/angkor_white"
-                        android:textSize="12sp" />
-
-                    <Button
-                        android:id="@+id/btn_cycle_crop"
-                        android:layout_width="0dp"
-                        android:layout_height="48dp"
-                        android:layout_weight="1"
-                        android:backgroundTint="@color/angkor_bg_secondary"
-                        android:text="Crop: ORIGINAL"
-                        android:textColor="@color/angkor_white"
-                        android:textSize="12sp" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- Trim, Speed, Color Sliders -->
-            <LinearLayout
-                android:layout_width="match_parent"
+            <TextView
+                android:id="@+id/tv_editor_total_time"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/bg_glass_card"
-                android:orientation="vertical"
-                android:padding="12dp">
+                android:layout_marginStart="4dp"
+                android:layout_weight="1"
+                android:text="/ 00:00"
+                android:textColor="@color/angkor_text_secondary"
+                android:textSize="13sp" />
 
-                <TextView
-                    android:id="@+id/tv_trim_info"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Trim End"
-                    android:textColor="@color/angkor_white" />
-
-                <SeekBar
-                    android:id="@+id/sb_trim_end"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp" />
-
-                <TextView
-                    android:id="@+id/tv_speed_info"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Speed: 1.0x"
-                    android:textColor="@color/angkor_white" />
-
-                <SeekBar
-                    android:id="@+id/sb_clip_speed"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:max="300"
-                    android:progress="100" />
-
-                <TextView
-                    android:id="@+id/tv_brightness_info"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Brightness / Contrast / Saturation"
-                    android:textColor="@color/angkor_white" />
-
-                <SeekBar
-                    android:id="@+id/sb_brightness"
-                    android:layout_width="match_parent"
-                    android:layout_height="44dp"
-                    android:max="100"
-                    android:progress="50" />
-
-                <SeekBar
-                    android:id="@+id/sb_contrast"
-                    android:layout_width="match_parent"
-                    android:layout_height="44dp"
-                    android:max="130"
-                    android:progress="50" />
-
-                <SeekBar
-                    android:id="@+id/sb_saturation"
-                    android:layout_width="match_parent"
-                    android:layout_height="44dp"
-                    android:max="200"
-                    android:progress="100" />
-            </LinearLayout>
+            <Button
+                android:id="@+id/btn_editor_fullscreen"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:backgroundTint="@color/angkor_glass_card"
+                android:text="⛶"
+                android:textColor="@color/angkor_white" />
         </LinearLayout>
-    </ScrollView>
+    </FrameLayout>
+
+    <!-- Bottom Editing Workspace (hidden in Fullscreen Preview) -->
+    <LinearLayout
+        android:id="@+id/editor_workspace_dock"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <!-- Quick Add Row: + Video | + Audio | + Text | + Sticker | Media -->
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="12dp">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btn_add_video"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_blue_button"
+                    android:paddingHorizontal="14dp"
+                    android:text="+ Video"
+                    android:textColor="@color/angkor_white"
+                    android:textSize="13sp" />
+
+                <Button
+                    android:id="@+id/btn_add_audio"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="6dp"
+                    android:backgroundTint="@color/angkor_glass_card"
+                    android:text="+ Audio"
+                    android:textColor="@color/angkor_white"
+                    android:textSize="13sp" />
+
+                <Button
+                    android:id="@+id/btn_add_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="6dp"
+                    android:backgroundTint="@color/angkor_glass_card"
+                    android:text="+ Text"
+                    android:textColor="@color/angkor_white"
+                    android:textSize="13sp" />
+
+                <Button
+                    android:id="@+id/btn_add_sticker"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="6dp"
+                    android:backgroundTint="@color/angkor_glass_card"
+                    android:text="+ Sticker"
+                    android:textColor="@color/angkor_white"
+                    android:textSize="13sp" />
+
+                <Button
+                    android:id="@+id/btn_open_media_panel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="6dp"
+                    android:backgroundTint="@color/angkor_bg_secondary"
+                    android:text="Media"
+                    android:textColor="@color/angkor_blue"
+                    android:textSize="13sp" />
+            </LinearLayout>
+        </HorizontalScrollView>
+
+        <!-- Simple Horizontal Timeline with Filmstrip & Trim Handles -->
+        <com.angkor.editor.view.TimelineView
+            android:id="@+id/editor_timeline_view"
+            android:layout_width="match_parent"
+            android:layout_height="146dp"
+            android:layout_marginHorizontal="12dp"
+            android:layout_marginTop="8dp" />
+
+        <!-- Single Contextual Slider Bar (revealed on Trim / Speed / Volume tap) -->
+        <LinearLayout
+            android:id="@+id/editor_context_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="12dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_glass_card"
+            android:orientation="horizontal"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="6dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tv_context_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:text="Trim"
+                android:textColor="@color/angkor_white"
+                android:textSize="13sp" />
+
+            <SeekBar
+                android:id="@+id/sb_context_value"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1" />
+        </LinearLayout>
+
+        <!-- Clean Easy-Access Bottom Editing Toolbar -->
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@color/angkor_bg_secondary"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="8dp">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btn_tool_trim"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:backgroundTint="@color/angkor_glass_card"
+                    android:text="Trim"
+                    android:textColor="@color/angkor_white" />
+
+                <Button
+                    android:id="@+id/btn_tool_split"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="6dp"
+                    android:backgroundTint="@color/angkor_glass_card"
+                    android:text="Split"
+                    android:textColor="@color/angkor_white" />
+
+                <Button
+                    android:id="@+id/btn_tool_delete"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="6dp"
+                    android:backgroundTint="@color/angkor_glass_card"
+                    android:text="Delete"
+                    android:textColor="@color/angkor_red" />
+
+                <Button
+                    android:id="@+id/btn_tool_crop"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="6dp"
+                    android:backgroundTint="@color/angkor_glass_card"
+                    android:text="Crop"
+                    android:textColor="@color/angkor_white" />
+
+                <Button
+                    android:id="@+id/btn_tool_rotate"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="6dp"
+                    android:backgroundTint="@color/angkor_glass_card"
+                    android:text="Rotate"
+                    android:textColor="@color/angkor_white" />
+
+                <Button
+                    android:id="@+id/btn_tool_speed"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="6dp"
+                    android:backgroundTint="@color/angkor_glass_card"
+                    android:text="Speed"
+                    android:textColor="@color/angkor_white" />
+
+                <Button
+                    android:id="@+id/btn_tool_volume"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="6dp"
+                    android:backgroundTint="@color/angkor_glass_card"
+                    android:text="Volume"
+                    android:textColor="@color/angkor_white" />
+
+                <Button
+                    android:id="@+id/btn_tool_filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="6dp"
+                    android:backgroundTint="@color/angkor_glass_card"
+                    android:text="Filter"
+                    android:textColor="@color/angkor_white" />
+
+                <Button
+                    android:id="@+id/btn_tool_transition"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="6dp"
+                    android:backgroundTint="@color/angkor_glass_card"
+                    android:text="Transition"
+                    android:textColor="@color/angkor_white" />
+            </LinearLayout>
+        </HorizontalScrollView>
+    </LinearLayout>
 </LinearLayout>

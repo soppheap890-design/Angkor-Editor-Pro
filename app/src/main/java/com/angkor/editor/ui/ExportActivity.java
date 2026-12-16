@@ -6,6 +6,7 @@ import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.ProgressBar;
+import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.Spinner;
 import android.widget.TextView;
@@ -19,29 +20,37 @@ import com.angkor.editor.util.MediaCodecCapabilityHelper;
 import com.angkor.editor.util.TranslationManager;
 import com.angkor.editor.util.UiInsetsHelper;
 import com.example.R;
+import java.util.ArrayList;
 import java.util.List;
 
 public class ExportActivity extends AppCompatActivity {
 
-    private static final String[] FPS_LABELS = new String[]{"24 FPS", "30 FPS", "60 FPS", "90 FPS", "120 FPS"};
-    private static final int[] FPS_VALUES = new int[]{24, 30, 60, 90, 120};
-    private static final String[] CODECS = new String[]{"H.264 (video/avc)", "H.265 HEVC (video/hevc)"};
-    private static final String[] MIME_TYPES = new String[]{"video/avc", "video/hevc"};
+    private static final int[] ALL_FPS = new int[]{24, 30, 60, 120};
+    private static final String[] QUALITY_LABELS = new String[]{"High (MP4)", "Balanced (MP4)", "Compact (MP4)"};
+    private static final String[] BITRATE_LABELS = new String[]{"Auto", "8 Mbps", "16 Mbps", "35 Mbps"};
+    private static final int[] BITRATE_BPS = new int[]{0, 8_000_000, 16_000_000, 35_000_000};
+    private static final String MIME_AVC = "video/avc";
 
     private TranslationManager tm;
     private ProjectRepository repo;
     private Media3ExportManager exportManager;
 
     private TextView tvCaps;
-    private TextView tvStorage;
     private TextView tvStatus;
     private TextView tvHistoryList;
     private RadioGroup rgRes;
+    private RadioButton rb720;
+    private RadioButton rb1080;
+    private RadioButton rb2k;
+    private RadioButton rb4k;
     private Spinner spFps;
-    private Spinner spCodec;
+    private Spinner spQuality;
+    private Spinner spBitrate;
     private ProgressBar progressBar;
     private Button btnStart;
     private Button btnCancel;
+
+    private final List<Integer> supportedFpsValues = new ArrayList<Integer>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -55,8 +64,9 @@ public class ExportActivity extends AppCompatActivity {
         exportManager = new Media3ExportManager();
 
         bindViews();
+        filterHardwareSupportedResolutions();
+        refreshSupportedFps();
         wireListeners();
-        updateCapabilitiesDisplay();
         refreshHistory();
     }
 
@@ -68,27 +78,74 @@ public class ExportActivity extends AppCompatActivity {
 
     private void bindViews() {
         tvCaps = findViewById(R.id.tv_export_caps);
-        tvStorage = findViewById(R.id.tv_export_storage);
         tvStatus = findViewById(R.id.tv_export_status);
         tvHistoryList = findViewById(R.id.tv_export_history_list);
         rgRes = findViewById(R.id.rg_export_res);
+        rb720 = findViewById(R.id.rb_res_720);
+        rb1080 = findViewById(R.id.rb_res_1080);
+        rb2k = findViewById(R.id.rb_res_2k);
+        rb4k = findViewById(R.id.rb_res_4k);
         spFps = findViewById(R.id.sp_export_fps);
-        spCodec = findViewById(R.id.sp_export_codec);
+        spQuality = findViewById(R.id.sp_export_quality);
+        spBitrate = findViewById(R.id.sp_export_bitrate);
         progressBar = findViewById(R.id.pb_export_progress);
         btnStart = findViewById(R.id.btn_start_export);
         btnCancel = findViewById(R.id.btn_cancel_export);
 
         ((TextView) findViewById(R.id.tv_export_title)).setText(tm.get("export_settings"));
+        ((TextView) findViewById(R.id.tv_export_res_label)).setText(tm.get("resolution_label"));
+        ((TextView) findViewById(R.id.tv_export_fps_label)).setText(tm.get("fps_label"));
+        ((TextView) findViewById(R.id.tv_export_quality_label)).setText(tm.get("quality_label"));
+        ((TextView) findViewById(R.id.tv_export_bitrate_label)).setText(tm.get("bitrate_label"));
         ((TextView) findViewById(R.id.tv_export_history_header)).setText(tm.get("export_history"));
         btnStart.setText(tm.get("start_export"));
         btnCancel.setText(tm.get("cancel_export"));
 
-        spFps.setAdapter(new ArrayAdapter<String>(this, android.R.layout.simple_spinner_dropdown_item, FPS_LABELS));
-        spFps.setSelection(1); // 30 FPS default
-        spCodec.setAdapter(new ArrayAdapter<String>(this, android.R.layout.simple_spinner_dropdown_item, CODECS));
+        spQuality.setAdapter(new ArrayAdapter<String>(this, android.R.layout.simple_spinner_dropdown_item, QUALITY_LABELS));
+        spBitrate.setAdapter(new ArrayAdapter<String>(this, android.R.layout.simple_spinner_dropdown_item, BITRATE_LABELS));
+    }
 
-        long freeMb = Media3ExportManager.getAvailableStorageMb(this);
-        tvStorage.setText("Available Storage: " + freeMb + " MB");
+    private void filterHardwareSupportedResolutions() {
+        boolean sup720 = MediaCodecCapabilityHelper.isVideoConfigSupported(MIME_AVC, 1280, 720, 30);
+        boolean sup1080 = MediaCodecCapabilityHelper.isVideoConfigSupported(MIME_AVC, 1920, 1080, 30);
+        boolean sup2k = MediaCodecCapabilityHelper.isVideoConfigSupported(MIME_AVC, 2560, 1440, 30);
+        boolean sup4k = MediaCodecCapabilityHelper.isVideoConfigSupported(MIME_AVC, 3840, 2160, 30);
+
+        // Always keep 720p as universal safe baseline if device codec probe returns sparse info
+        rb720.setVisibility(View.VISIBLE);
+        rb1080.setVisibility(sup1080 || !sup720 ? View.VISIBLE : View.GONE);
+        rb2k.setVisibility(sup2k ? View.VISIBLE : View.GONE);
+        rb4k.setVisibility(sup4k ? View.VISIBLE : View.GONE);
+
+        if (rb1080.getVisibility() == View.VISIBLE) {
+            rb1080.setChecked(true);
+        } else {
+            rb720.setChecked(true);
+        }
+    }
+
+    private void refreshSupportedFps() {
+        int w = getSelectedWidth();
+        int h = getSelectedHeight();
+        supportedFpsValues.clear();
+        List<String> labels = new ArrayList<String>();
+        for (int i = 0; i < ALL_FPS.length; i++) {
+            int fps = ALL_FPS[i];
+            if (MediaCodecCapabilityHelper.isVideoConfigSupported(MIME_AVC, w, h, fps)) {
+                supportedFpsValues.add(fps);
+                labels.add(fps + " FPS");
+            }
+        }
+        if (supportedFpsValues.isEmpty()) {
+            supportedFpsValues.add(30);
+            labels.add("30 FPS");
+        }
+        spFps.setAdapter(new ArrayAdapter<String>(this, android.R.layout.simple_spinner_dropdown_item, labels));
+        int idx30 = supportedFpsValues.indexOf(30);
+        if (idx30 >= 0) {
+            spFps.setSelection(idx30);
+        }
+        tvCaps.setText("MP4 H.264 • " + w + "x" + h + " • " + Media3ExportManager.getAvailableStorageMb(this) + " MB free");
     }
 
     private void wireListeners() {
@@ -96,28 +153,26 @@ public class ExportActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 finish();
+                overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
             }
         });
 
         rgRes.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(RadioGroup group, int checkedId) {
-                updateCapabilitiesDisplay();
+                refreshSupportedFps();
             }
         });
 
-        AdapterView.OnItemSelectedListener capUpdater = new AdapterView.OnItemSelectedListener() {
+        spFps.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                updateCapabilitiesDisplay();
+            public void onItemSelected(AdapterView<?> parent, View view, int pos, long id) {
             }
 
             @Override
             public void onNothingSelected(AdapterView<?> parent) {
             }
-        };
-        spFps.setOnItemSelectedListener(capUpdater);
-        spCodec.setOnItemSelectedListener(capUpdater);
+        });
 
         btnStart.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -139,7 +194,6 @@ public class ExportActivity extends AppCompatActivity {
 
     private int getSelectedWidth() {
         int id = rgRes.getCheckedRadioButtonId();
-        if (id == R.id.rb_res_480) return 854;
         if (id == R.id.rb_res_720) return 1280;
         if (id == R.id.rb_res_2k) return 2560;
         if (id == R.id.rb_res_4k) return 3840;
@@ -148,22 +202,21 @@ public class ExportActivity extends AppCompatActivity {
 
     private int getSelectedHeight() {
         int id = rgRes.getCheckedRadioButtonId();
-        if (id == R.id.rb_res_480) return 480;
         if (id == R.id.rb_res_720) return 720;
         if (id == R.id.rb_res_2k) return 1440;
         if (id == R.id.rb_res_4k) return 2160;
         return 1080;
     }
 
-    private void updateCapabilitiesDisplay() {
-        String mime = MIME_TYPES[Math.max(0, spCodec.getSelectedItemPosition())];
-        int w = getSelectedWidth();
-        int h = getSelectedHeight();
-        int fps = FPS_VALUES[Math.max(0, spFps.getSelectedItemPosition())];
-        boolean supported = MediaCodecCapabilityHelper.isVideoConfigSupported(mime, w, h, fps);
-        String summary = MediaCodecCapabilityHelper.describeDeviceSupport(mime);
-        tvCaps.setText(summary + "\nSelected (" + w + "x" + h + "@" + fps + "fps): " + (supported ? "SUPPORTED" : "UNSUPPORTED ON DEVICE"));
-        tvCaps.setTextColor(supported ? 0xFF10B981 : 0xFFFF304F);
+    private int computeBitrateBps() {
+        int pos = Math.max(0, spBitrate.getSelectedItemPosition());
+        int chosen = BITRATE_BPS[pos];
+        if (chosen > 0) return chosen;
+
+        int qIdx = Math.max(0, spQuality.getSelectedItemPosition());
+        if (qIdx == 0) return 18_000_000; // High
+        if (qIdx == 2) return 5_000_000;  // Compact
+        return 10_000_000;                // Balanced
     }
 
     private void startExport() {
@@ -172,25 +225,17 @@ public class ExportActivity extends AppCompatActivity {
             Toast.makeText(this, tm.get("no_clips"), Toast.LENGTH_SHORT).show();
             return;
         }
-        String mime = MIME_TYPES[Math.max(0, spCodec.getSelectedItemPosition())];
-        int w = getSelectedWidth();
-        int h = getSelectedHeight();
-        int fps = FPS_VALUES[Math.max(0, spFps.getSelectedItemPosition())];
-        if (!project.extractAudioOnly && !MediaCodecCapabilityHelper.isVideoConfigSupported(mime, w, h, fps)) {
-            String msg = (h >= 2160 && fps >= 120)
-                    ? tm.get("unsupported_4k_120")
-                    : ("Device encoder does not support " + w + "x" + h + " @ " + fps + " FPS");
-            tvStatus.setText(msg);
-            Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
-            return;
-        }
+        final int h = getSelectedHeight();
+        int fpsPos = Math.max(0, spFps.getSelectedItemPosition());
+        final int fps = fpsPos < supportedFpsValues.size() ? supportedFpsValues.get(fpsPos) : 30;
+        int bitrate = computeBitrateBps();
 
         btnStart.setEnabled(false);
         btnCancel.setEnabled(true);
         progressBar.setProgress(0);
         tvStatus.setText("Exporting...");
 
-        exportManager.exportProject(this, project, h, mime, new Media3ExportManager.ExportCallback() {
+        exportManager.exportProject(this, project, h, MIME_AVC, bitrate, new Media3ExportManager.ExportCallback() {
             @Override
             public void onProgress(int percent) {
                 progressBar.setProgress(percent);
