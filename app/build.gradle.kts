@@ -12,7 +12,8 @@ android {
 
   sourceSets {
     getByName("main") {
-      java.exclude("com/example/**")
+      // The active app is native Java; exclude the previous Compose implementation.
+      java.setSrcDirs(listOf("src/main/java/com/angkor"))
     }
   }
 
