@@ -1,13 +1,7 @@
 package com.example
 
-import android.content.ClipData
-import android.content.ClipDescription
-import android.content.ClipboardManager
-import android.content.Context
 import android.graphics.Color
-import android.os.Build
 import android.os.Bundle
-import android.os.PersistableBundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
@@ -23,15 +17,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Key
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.outlined.Key
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.Security
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Movie
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.SaveAlt
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Movie
+import androidx.compose.material.icons.outlined.MusicNote
+import androidx.compose.material.icons.outlined.SaveAlt
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -48,27 +49,29 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.ui.KeyBuilderTab
-import com.example.ui.KeyBuilderViewModel
-import com.example.ui.screens.CryptoSecretsScreen
-import com.example.ui.screens.KeystoreBuilderScreen
-import com.example.ui.screens.VaultInspectorScreen
-import com.example.ui.theme.ElectricCyan
-import com.example.ui.theme.ElectricCyanContainer
-import com.example.ui.theme.KeyBuilderTheme
-import com.example.ui.theme.ObsidianBg
-import com.example.ui.theme.ObsidianSurface
-import kotlinx.coroutines.launch
+import com.example.ui.AngkorDestination
+import com.example.ui.AngkorViewModel
+import com.example.ui.screens.AudioScreen
+import com.example.ui.screens.EffectsAndTextScreen
+import com.example.ui.screens.ExportScreen
+import com.example.ui.screens.HomeScreen
+import com.example.ui.screens.SettingsScreen
+import com.example.ui.screens.SplashScreen
+import com.example.ui.screens.VideoEditorScreen
+import com.example.ui.theme.AngkorBlack
+import com.example.ui.theme.AngkorBlue
+import com.example.ui.theme.AngkorGlassSurface
+import com.example.ui.theme.AngkorRed
+import com.example.ui.theme.AngkorRedContainer
+import com.example.ui.theme.AngkorWhite
+import com.example.ui.theme.AngkorEditorTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -78,79 +81,78 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
         )
         setContent {
-            KeyBuilderTheme {
-                KeyBuilderApp()
+            AngkorEditorTheme {
+                AngkorEditorApp()
             }
         }
     }
 }
 
-private data class NavDestination(
-    val tab: KeyBuilderTab,
-    val labelRes: Int,
+private data class NavTab(
+    val dest: AngkorDestination,
     val selectedIcon: ImageVector,
     val unselectedIcon: ImageVector,
     val testTag: String
 )
 
-private val destinations = listOf(
-    NavDestination(
-        tab = KeyBuilderTab.KEYSTORE,
-        labelRes = R.string.tab_keystore,
-        selectedIcon = Icons.Filled.Key,
-        unselectedIcon = Icons.Outlined.Key,
-        testTag = "nav_tab_keystore"
-    ),
-    NavDestination(
-        tab = KeyBuilderTab.SECRETS,
-        labelRes = R.string.tab_secrets,
-        selectedIcon = Icons.Filled.Security,
-        unselectedIcon = Icons.Outlined.Security,
-        testTag = "nav_tab_secrets"
-    ),
-    NavDestination(
-        tab = KeyBuilderTab.VAULT,
-        labelRes = R.string.tab_vault,
-        selectedIcon = Icons.Filled.Lock,
-        unselectedIcon = Icons.Outlined.Lock,
-        testTag = "nav_tab_vault"
-    )
+private val bottomTabs = listOf(
+    NavTab(AngkorDestination.HOME, Icons.Filled.Home, Icons.Outlined.Home, "nav_home"),
+    NavTab(AngkorDestination.EDITOR, Icons.Filled.Movie, Icons.Outlined.Movie, "nav_editor"),
+    NavTab(AngkorDestination.AUDIO, Icons.Filled.MusicNote, Icons.Outlined.MusicNote, "nav_audio"),
+    NavTab(AngkorDestination.EFFECTS, Icons.Filled.AutoAwesome, Icons.Outlined.AutoAwesome, "nav_effects"),
+    NavTab(AngkorDestination.EXPORT, Icons.Filled.SaveAlt, Icons.Outlined.SaveAlt, "nav_export")
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun KeyBuilderApp(
-    viewModel: KeyBuilderViewModel = viewModel()
+fun AngkorEditorApp(
+    viewModel: AngkorViewModel = viewModel()
 ) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
+    val destination by viewModel.destination.collectAsStateWithLifecycle()
+    val strings by viewModel.strings.collectAsStateWithLifecycle()
+    val language by viewModel.language.collectAsStateWithLifecycle()
+    val project by viewModel.project.collectAsStateWithLifecycle()
+    val savedProjects by viewModel.savedProjects.collectAsStateWithLifecycle()
+    val selectedClipIndex by viewModel.selectedClipIndex.collectAsStateWithLifecycle()
+    val selectedTextId by viewModel.selectedTextId.collectAsStateWithLifecycle()
+    val selectedImageId by viewModel.selectedImageId.collectAsStateWithLifecycle()
+    val playheadMs by viewModel.playheadMs.collectAsStateWithLifecycle()
+    val isPlaying by viewModel.isPlaying.collectAsStateWithLifecycle()
+    val isRecordingVoice by viewModel.isRecordingVoice.collectAsStateWithLifecycle()
+    val exportState by viewModel.exportState.collectAsStateWithLifecycle()
+    val importedFonts by viewModel.importedFonts.collectAsStateWithLifecycle()
+    val hardwareAccel by viewModel.hardwareAccel.collectAsStateWithLifecycle()
+    val highQualityPreview by viewModel.highQualityPreview.collectAsStateWithLifecycle()
+    val toastMessage by viewModel.toastMessage.collectAsStateWithLifecycle()
+
     val snackbarHostState = remember { SnackbarHostState() }
 
-    val selectedTab by viewModel.selectedTab.collectAsStateWithLifecycle()
-    val keystoreState by viewModel.keystoreState.collectAsStateWithLifecycle()
-    val secretsState by viewModel.secretsState.collectAsStateWithLifecycle()
-    val vaultState by viewModel.vaultState.collectAsStateWithLifecycle()
-    val vaultItems by viewModel.vaultItems.collectAsStateWithLifecycle()
-    val statusMessage by viewModel.statusMessage.collectAsStateWithLifecycle()
-
-    LaunchedEffect(statusMessage) {
-        statusMessage?.let { msg ->
+    LaunchedEffect(toastMessage) {
+        toastMessage?.let { msg ->
             snackbarHostState.showSnackbar(msg)
-            viewModel.consumeStatusMessage()
+            viewModel.consumeToast()
         }
     }
 
-    if (selectedTab != KeyBuilderTab.KEYSTORE) {
+    if (destination == AngkorDestination.SPLASH) {
+        SplashScreen(onFinished = viewModel::finishSplash)
+        return
+    }
+
+    if (destination != AngkorDestination.HOME) {
         BackHandler {
-            viewModel.selectTab(KeyBuilderTab.KEYSTORE)
+            viewModel.navigateTo(AngkorDestination.HOME)
         }
     }
 
-    val copySensitive: (String, String) -> Unit = { label, text ->
-        copyToClipboard(context, label, text)
-        scope.launch {
-            snackbarHostState.showSnackbar("Copied $label")
-        }
+    fun labelFor(dest: AngkorDestination): String = when (dest) {
+        AngkorDestination.HOME -> strings.home
+        AngkorDestination.EDITOR -> strings.videoEditor
+        AngkorDestination.AUDIO -> strings.audio
+        AngkorDestination.EFFECTS -> strings.effects
+        AngkorDestination.EXPORT -> strings.export
+        AngkorDestination.SETTINGS -> strings.settings
+        AngkorDestination.SPLASH -> strings.appTitle
     }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -158,49 +160,65 @@ fun KeyBuilderApp(
 
         Scaffold(
             modifier = Modifier.fillMaxSize(),
-            containerColor = ObsidianBg,
+            containerColor = AngkorBlack,
             contentWindowInsets = WindowInsets.safeDrawing,
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
             topBar = {
                 CenterAlignedTopAppBar(
                     title = {
                         Text(
-                            text = stringResource(R.string.app_name),
+                            text = if (destination == AngkorDestination.HOME) strings.appTitle else labelFor(destination),
                             style = MaterialTheme.typography.headlineMedium,
-                            color = MaterialTheme.colorScheme.onBackground
+                            color = AngkorWhite
                         )
                     },
+                    actions = {
+                        IconButton(
+                            onClick = { viewModel.navigateTo(AngkorDestination.SETTINGS) },
+                            modifier = Modifier.testTag("top_settings_button")
+                        ) {
+                            Icon(
+                                imageVector = if (destination == AngkorDestination.SETTINGS) {
+                                    Icons.Filled.Settings
+                                } else {
+                                    Icons.Outlined.Settings
+                                },
+                                contentDescription = strings.settings,
+                                tint = if (destination == AngkorDestination.SETTINGS) AngkorBlue else AngkorWhite
+                            )
+                        }
+                    },
                     colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                        containerColor = ObsidianBg,
-                        titleContentColor = MaterialTheme.colorScheme.onBackground
+                        containerColor = AngkorBlack,
+                        titleContentColor = AngkorWhite
                     )
                 )
             },
             bottomBar = {
                 if (!useRail) {
                     NavigationBar(
-                        containerColor = ObsidianSurface,
-                        contentColor = MaterialTheme.colorScheme.onSurface
+                        containerColor = AngkorGlassSurface,
+                        contentColor = AngkorWhite
                     ) {
-                        destinations.forEach { dest ->
-                            val selected = dest.tab == selectedTab
-                            val label = stringResource(dest.labelRes)
+                        bottomTabs.forEach { tab ->
+                            val selected = destination == tab.dest
+                            val label = labelFor(tab.dest)
                             NavigationBarItem(
                                 selected = selected,
-                                onClick = { viewModel.selectTab(dest.tab) },
+                                onClick = { viewModel.navigateTo(tab.dest) },
                                 icon = {
                                     Icon(
-                                        imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
+                                        imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
                                         contentDescription = label
                                     )
                                 },
-                                label = { Text(label) },
+                                label = { Text(label, maxLines = 1) },
                                 colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = ElectricCyan,
-                                    selectedTextColor = ElectricCyan,
-                                    indicatorColor = ElectricCyanContainer
+                                    selectedIconColor = AngkorRed,
+                                    selectedTextColor = AngkorWhite,
+                                    indicatorColor = AngkorRedContainer
                                 ),
-                                modifier = Modifier.testTag(dest.testTag)
+                                modifier = Modifier.testTag(tab.testTag)
                             )
                         }
                     }
@@ -214,28 +232,28 @@ fun KeyBuilderApp(
             ) {
                 if (useRail) {
                     NavigationRail(
-                        containerColor = ObsidianSurface,
+                        containerColor = AngkorGlassSurface,
                         modifier = Modifier.fillMaxHeight()
                     ) {
-                        destinations.forEach { dest ->
-                            val selected = dest.tab == selectedTab
-                            val label = stringResource(dest.labelRes)
+                        bottomTabs.forEach { tab ->
+                            val selected = destination == tab.dest
+                            val label = labelFor(tab.dest)
                             NavigationRailItem(
                                 selected = selected,
-                                onClick = { viewModel.selectTab(dest.tab) },
+                                onClick = { viewModel.navigateTo(tab.dest) },
                                 icon = {
                                     Icon(
-                                        imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
+                                        imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
                                         contentDescription = label
                                     )
                                 },
-                                label = { Text(label) },
+                                label = { Text(label, maxLines = 1) },
                                 colors = NavigationRailItemDefaults.colors(
-                                    selectedIconColor = ElectricCyan,
-                                    selectedTextColor = ElectricCyan,
-                                    indicatorColor = ElectricCyanContainer
+                                    selectedIconColor = AngkorRed,
+                                    selectedTextColor = AngkorWhite,
+                                    indicatorColor = AngkorRedContainer
                                 ),
-                                modifier = Modifier.testTag(dest.testTag)
+                                modifier = Modifier.testTag(tab.testTag)
                             )
                         }
                     }
@@ -245,74 +263,128 @@ fun KeyBuilderApp(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.TopCenter
                 ) {
-                    val contentModifier = Modifier.widthIn(max = 720.dp)
-                    when (selectedTab) {
-                        KeyBuilderTab.KEYSTORE -> {
-                            val savedItem = vaultItems.firstOrNull { it.id == keystoreState.savedVaultId }
-                            KeystoreBuilderScreen(
-                                state = keystoreState,
-                                savedVaultItem = savedItem,
-                                onUpdateForm = viewModel::updateKeystoreForm,
-                                onGenerateRandomPasswords = viewModel::generateRandomKeystorePasswords,
-                                onGenerateKeystore = viewModel::generateKeystore,
-                                onBuildGitHubSecrets = viewModel::buildGitHubSecretsText,
-                                onBuildGradleSnippet = viewModel::buildGradleSigningSnippet,
-                                onCopyText = copySensitive,
-                                onGetShareUri = viewModel::getShareUri,
-                                onShowMessage = viewModel::showStatus,
+                    val contentModifier = Modifier.widthIn(max = 760.dp)
+                    when (destination) {
+                        AngkorDestination.HOME -> {
+                            HomeScreen(
+                                strings = strings,
+                                savedProjects = savedProjects,
+                                onImportVideos = { uris -> viewModel.importVideos(uris, openEditor = true) },
+                                onImportImages = { uris ->
+                                    viewModel.importImages(uris)
+                                    viewModel.navigateTo(AngkorDestination.EFFECTS)
+                                },
+                                onNewProject = viewModel::createNewProject,
+                                onOpenProject = viewModel::openProject,
+                                onDeleteProject = viewModel::deleteSavedProject,
                                 modifier = contentModifier
                             )
                         }
 
-                        KeyBuilderTab.SECRETS -> {
-                            CryptoSecretsScreen(
-                                state = secretsState,
-                                onSelectMode = viewModel::selectSecretsMode,
-                                onUpdateApiConfig = viewModel::updateApiKeyConfig,
-                                onRegenerateApi = viewModel::regenerateApiKey,
-                                onUpdatePasswordConfig = viewModel::updatePasswordConfig,
-                                onRegeneratePassword = viewModel::regeneratePassword,
-                                onUpdateSymmetricConfig = viewModel::updateSymmetricConfig,
-                                onRegenerateSymmetric = viewModel::regenerateSymmetric,
-                                onSelectKeyPairAlgorithm = viewModel::selectKeyPairAlgorithm,
-                                onRegenerateKeyPair = viewModel::generateKeyPair,
-                                onGenerateUuidBatch = viewModel::generateUuidBatch,
-                                onSaveSecretToVault = viewModel::saveSecretToVault,
-                                onSaveKeyPairToVault = viewModel::saveKeyPairToVault,
-                                onCopyText = copySensitive,
+                        AngkorDestination.EDITOR -> {
+                            VideoEditorScreen(
+                                strings = strings,
+                                project = project,
+                                selectedClipIndex = selectedClipIndex,
+                                selectedTextId = selectedTextId,
+                                selectedImageId = selectedImageId,
+                                playheadMs = playheadMs,
+                                isPlaying = isPlaying,
+                                onImportMoreVideos = { uris -> viewModel.importVideos(uris, openEditor = false) },
+                                onSelectClip = viewModel::selectClip,
+                                onPlayPauseToggle = { viewModel.setPlaying(!isPlaying) },
+                                onPlayheadUpdate = viewModel::updatePlayhead,
+                                onUpdateSelectedClip = viewModel::updateSelectedClip,
+                                onSplitClip = viewModel::splitSelectedClipAtPlayhead,
+                                onMoveClip = viewModel::moveSelectedClip,
+                                onDeleteClip = viewModel::deleteSelectedClip,
+                                onSelectText = viewModel::selectTextLayer,
+                                onMoveText = { id, x, y, newSize ->
+                                    viewModel.updateTextLayer(id) {
+                                        it.copy(
+                                            xFraction = x,
+                                            yFraction = y,
+                                            fontSizeSp = newSize ?: it.fontSizeSp
+                                        )
+                                    }
+                                },
+                                onSelectImage = viewModel::selectImageLayer,
+                                onMoveImage = { id, x, y ->
+                                    viewModel.updateImageLayer(id) { it.copy(xFraction = x, yFraction = y) }
+                                },
                                 modifier = contentModifier
                             )
                         }
 
-                        KeyBuilderTab.VAULT -> {
-                            VaultInspectorScreen(
-                                vaultState = vaultState,
-                                items = vaultItems,
-                                onFilterChange = viewModel::setVaultFilter,
-                                onInspectorPasswordChange = viewModel::updateInspectorPassword,
-                                onInspectBytes = viewModel::inspectExternalBytes,
-                                onClearInspection = viewModel::clearInspection,
-                                onDeleteItem = viewModel::deleteVaultItem,
-                                onGetShareUri = viewModel::getShareUri,
-                                onCopyText = copySensitive,
-                                onShowMessage = viewModel::showStatus,
+                        AngkorDestination.AUDIO -> {
+                            AudioScreen(
+                                strings = strings,
+                                audioConfig = project.audioConfig,
+                                isRecordingVoice = isRecordingVoice,
+                                onPickBgm = viewModel::pickBgm,
+                                onClearBgm = viewModel::clearBgm,
+                                onToggleVoiceRecording = viewModel::toggleVoiceRecording,
+                                onUpdateAudioConfig = viewModel::updateAudioConfig,
+                                onShowMessage = viewModel::showToast,
                                 modifier = contentModifier
                             )
                         }
+
+                        AngkorDestination.EFFECTS -> {
+                            EffectsAndTextScreen(
+                                strings = strings,
+                                language = language,
+                                project = project,
+                                selectedTextId = selectedTextId,
+                                selectedImageId = selectedImageId,
+                                importedFonts = importedFonts,
+                                onSelectFilter = viewModel::selectFilter,
+                                onSelectTransition = viewModel::selectTransition,
+                                onUpdateAdjustments = viewModel::updateAdjustments,
+                                onAddTextLayer = { viewModel.addTextLayer() },
+                                onSelectTextLayer = viewModel::selectTextLayer,
+                                onUpdateTextLayer = viewModel::updateTextLayer,
+                                onDeleteTextLayer = viewModel::deleteTextLayer,
+                                onImportFont = viewModel::importCustomFont,
+                                onAddSticker = viewModel::addSticker,
+                                onImportImages = viewModel::importImages,
+                                onSelectImageLayer = viewModel::selectImageLayer,
+                                onUpdateImageLayer = viewModel::updateImageLayer,
+                                onDeleteImageLayer = viewModel::deleteImageLayer,
+                                modifier = contentModifier
+                            )
+                        }
+
+                        AngkorDestination.EXPORT -> {
+                            ExportScreen(
+                                strings = strings,
+                                exportState = exportState,
+                                clipCount = project.clips.size,
+                                onSelectResolution = viewModel::setExportResolution,
+                                onSelectFps = viewModel::setExportFps,
+                                onSelectCodec = viewModel::setExportCodec,
+                                onStartExport = viewModel::startExport,
+                                modifier = contentModifier
+                            )
+                        }
+
+                        AngkorDestination.SETTINGS -> {
+                            SettingsScreen(
+                                strings = strings,
+                                currentLanguage = language,
+                                hardwareAccel = hardwareAccel,
+                                highQualityPreview = highQualityPreview,
+                                onSelectLanguage = viewModel::setLanguage,
+                                onHardwareAccelChange = viewModel::setHardwareAccel,
+                                onHighQualityPreviewChange = viewModel::setHighQualityPreview,
+                                modifier = contentModifier
+                            )
+                        }
+
+                        AngkorDestination.SPLASH -> Unit
                     }
                 }
             }
         }
     }
-}
-
-private fun copyToClipboard(context: Context, label: String, text: String) {
-    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
-    val clip = ClipData.newPlainText(label, text)
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        clip.description.extras = PersistableBundle().apply {
-            putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true)
-        }
-    }
-    clipboard.setPrimaryClip(clip)
 }

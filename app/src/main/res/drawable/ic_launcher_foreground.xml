@@ -3,6 +3,6 @@
     <item
         android:width="66dp"
         android:height="66dp"
-        android:drawable="@drawable/ic_key_builder_logo_1797419379218"
+        android:drawable="@drawable/ic_angkor_logo_1797423543387"
         android:gravity="center" />
 </layer-list>

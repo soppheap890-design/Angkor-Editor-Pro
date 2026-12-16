@@ -1,6 +1,6 @@
 {
-  "name": "Key Builder",
-  "description": "Android cryptographic key and signing keystore builder for generating PKCS12 release keystores, SHA-1/SHA-256 fingerprints, Base64 CI secrets, PEM/OpenSSH keypairs, AES/HMAC keys, and secure API tokens.",
+  "name": "Angkor Editor",
+  "description": "Mobile video editing studio with Khmer and English UI, iOS-inspired dark glassmorphism, Media3 multi-clip timeline, rich text and image overlays, voiceover recording, color filters, and MP4 export.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

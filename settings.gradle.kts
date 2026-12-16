@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "Key Builder"
+rootProject.name = "Angkor Editor"
 
 include(":app")

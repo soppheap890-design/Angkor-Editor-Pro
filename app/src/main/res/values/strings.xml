@@ -1,13 +1,8 @@
 <resources>
-    <string name="app_name">Key Builder</string>
-    <string name="cd_app_logo">Key Builder Logo</string>
-    <string name="tab_keystore">Keystore</string>
-    <string name="tab_secrets">Crypto &amp; API</string>
-    <string name="tab_vault">Vault</string>
+    <string name="app_name">Angkor Editor</string>
+    <string name="cd_app_logo">Angkor Editor Logo</string>
+    <string name="cd_hero_banner">Angkor Editor Studio Banner</string>
     <string name="cd_back">Back</string>
-    <string name="cd_copy">Copy to clipboard</string>
-    <string name="cd_share">Share</string>
+    <string name="cd_play_pause">Play or Pause</string>
     <string name="cd_delete">Delete</string>
-    <string name="cd_toggle_visibility">Toggle visibility</string>
-    <string name="cd_regenerate">Generate</string>
 </resources>

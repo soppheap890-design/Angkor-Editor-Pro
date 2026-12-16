@@ -7,46 +7,38 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 
-private val KeyBuilderDarkColorScheme = darkColorScheme(
-    primary = ElectricCyan,
-    onPrimary = ObsidianBg,
-    primaryContainer = ElectricCyanContainer,
-    onPrimaryContainer = TextPrimary,
-    secondary = AmberGold,
-    onSecondary = ObsidianBg,
-    secondaryContainer = AmberGoldContainer,
-    onSecondaryContainer = TextPrimary,
-    tertiary = EmeraldVerified,
-    onTertiary = ObsidianBg,
-    tertiaryContainer = EmeraldContainer,
-    onTertiaryContainer = TextPrimary,
-    background = ObsidianBg,
-    onBackground = TextPrimary,
-    surface = ObsidianSurface,
-    onSurface = TextPrimary,
-    surfaceVariant = ObsidianSurfaceElevated,
-    onSurfaceVariant = TextSecondary,
-    outline = ObsidianStroke,
-    error = CrimsonError,
-    onError = ObsidianBg,
-    errorContainer = CrimsonContainer,
-    onErrorContainer = TextPrimary
+private val AngkorColorScheme = darkColorScheme(
+    primary = AngkorRed,
+    onPrimary = AngkorWhite,
+    primaryContainer = AngkorRedContainer,
+    onPrimaryContainer = AngkorWhite,
+    secondary = AngkorBlue,
+    onSecondary = AngkorWhite,
+    secondaryContainer = AngkorBlueContainer,
+    onSecondaryContainer = AngkorWhite,
+    tertiary = AngkorEmerald,
+    background = AngkorBlack,
+    onBackground = AngkorWhite,
+    surface = AngkorGlassSurface,
+    onSurface = AngkorWhite,
+    surfaceVariant = AngkorGlassElevated,
+    onSurfaceVariant = AngkorTextSecondary,
+    outline = AngkorGlassStroke
 )
 
-private val KeyBuilderShapes = Shapes(
-    small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(22.dp)
+val AngkorShapes = Shapes(
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(18.dp),
+    large = RoundedCornerShape(24.dp),
+    extraLarge = RoundedCornerShape(30.dp)
 )
 
 @Composable
-fun KeyBuilderTheme(
-    content: @Composable () -> Unit
-) {
+fun AngkorEditorTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = KeyBuilderDarkColorScheme,
-        typography = KeyBuilderTypography,
-        shapes = KeyBuilderShapes,
+        colorScheme = AngkorColorScheme,
+        typography = AngkorTypography,
+        shapes = AngkorShapes,
         content = content
     )
 }
